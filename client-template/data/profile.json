@@ -1,0 +1,20 @@
+{
+  "schema_version": "2026-3208-v1",
+  "mode": "HOSPITAL",
+  "show_qty": false,
+  "pharmacy_name": "[CUSTOMIZE: Hospital / Pharmacy Name]",
+  "pharmacy_name_hi": "[CUSTOMIZE: Hospital / Pharmacy Name in Hindi]",
+  "premises_address": "[CUSTOMIZE: Full registered street address, City, Uttar Pradesh]",
+  "licence_holder": "[CUSTOMIZE: Registered Firm / Hospital Trust Name]",
+  "licences": [
+    { "form": "Form 20", "number": "[Form 20 Number]", "valid_till": "YYYY-MM-DD" },
+    { "form": "Form 21", "number": "[Form 21 Number]", "valid_till": "YYYY-MM-DD" }
+  ],
+  "pharmacist": {
+    "name": "[CUSTOMIZE: Registered Pharmacist Full Name]",
+    "uppc_reg_no": "[UPPC Registration Number]",
+    "photo_url": "./assets/pharmacist.jpg"
+  },
+  "contact_phone": "+91-XXXXXXXXXX",
+  "grievance_email": "pharmacy@example.com"
+}

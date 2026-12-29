@@ -9,11 +9,13 @@
   /* ── Configuration ───────────────────────────────────────────── */
   const PAGE_SIZE = 50;
   const DEBOUNCE_MS = 200;
+  const PROFILE_URL = "./data/profile.json";
   const STOCK_URL = "./data/stock.json";
   let allItems = [];
   let filteredItems = [];
   let currentPage = 1;
   let debounceTimer = null;
+  let profile = null; // loaded once, drives statutory fields
 
   /* ── Language state ──────────────────────────────────────────── */
   let lang = "en"; // "en" | "hi"
@@ -438,12 +440,54 @@
   /* ── Data loading ────────────────────────────────────────────── */
   async function loadStock() {
     try {
-      var res = await fetch(STOCK_URL);
-      if (!res.ok) throw new Error("stock.json not found");
-      var data = await res.json();
+      // Fetch profile.json and stock.json in parallel
+      var profileRes = await fetch(PROFILE_URL);
+      if (!profileRes.ok) throw new Error("profile.json not found");
+      profile = await profileRes.json();
+
+      var stockRes = await fetch(STOCK_URL);
+      if (!stockRes.ok) throw new Error("stock.json not found");
+      var data = await stockRes.json();
 
       allItems = Array.isArray(data) ? data : data.items || [];
       filteredItems = [...allItems];
+
+      /* ── Populate statutory headers from profile.json ─────────── */
+      if (profile) {
+        // Pharmacy name
+        var nameEl = document.getElementById("hospital-name-display");
+        if (nameEl && profile.pharmacy_name) {
+          nameEl.textContent = profile.pharmacy_name;
+        }
+
+        // Drug licences
+        var licEl = document.getElementById("drug-licence");
+        if (licEl && profile.licences && profile.licences.length > 0) {
+          var licText = profile.licences.map(function (l) {
+            return l.number;
+          }).join(" / ");
+          licEl.textContent = licText;
+        }
+
+        // Pharmacist name + reg no
+        var pharmNameEl = document.getElementById("pharmacist-name");
+        var pharmRegEl = document.getElementById("pharmacist-regno");
+        if (pharmNameEl && profile.pharmacist && profile.pharmacist.name) {
+          pharmNameEl.textContent = profile.pharmacist.name;
+        }
+        if (pharmRegEl && profile.pharmacist && profile.pharmacist.uppc_reg_no) {
+          pharmRegEl.textContent = profile.pharmacist.uppc_reg_no;
+        }
+
+        // Premises address
+        var addrEl = document.getElementById("premises-address");
+        if (addrEl && profile.premises_address) {
+          addrEl.textContent = profile.premises_address;
+        }
+
+        // Toggle price columns dynamically based on mode
+        applyModeColumns(profile.mode || "HOSPITAL");
+      }
 
       // Update last-updated badge
       if (lastUpdate && data.last_updated_utc) {
@@ -608,6 +652,31 @@
       lastUpdate.textContent = formatDate(new Date().toISOString().slice(0, 10));
     }
     generateQR(window.location.href);
+  }
+
+  /* ── Mode-based column visibility ────────────────────────────── */
+  function applyModeColumns(mode) {
+    // HOSPITAL: show PTR + PTC + MRP columns
+    // RETAIL: hide PTR + PTC columns (only show MRP)
+    var hidePtrPtc = mode.toUpperCase() !== "HOSPITAL";
+    document.querySelectorAll("[data-col]").forEach(function (el) {
+      var col = parseInt(el.getAttribute("data-col"));
+      // Columns: 0=# 1=brand 2=generic 3=manufacturer 4=pack 5=MRP 6=PTR 7=PTC 8=Status
+      if (hidePtrPtc && (col === 6 || col === 7)) {
+        el.classList.add("col-hidden");
+      } else {
+        el.classList.remove("col-hidden");
+      }
+    });
+    // Show/hide column toggle buttons
+    document.querySelectorAll(".col-toggle").forEach(function (btn) {
+      var col = parseInt(btn.getAttribute("data-col"));
+      if (hidePtrPtc && (col === 6 || col === 7)) {
+        btn.style.display = "none";
+      } else {
+        btn.style.display = "";
+      }
+    });
   }
 
   /* ── Column visibility toggles ───────────────────────────────── */
