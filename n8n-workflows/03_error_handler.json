@@ -1,0 +1,51 @@
+{
+  "name": "Flow 3 — Global Error Handler",
+  "description": "Catches errors from Flow 1 and Flow 2. Alerts admin Telegram with workflow name, node name, and error message.",
+  "nodes": [
+    {
+      "parameters": {
+        "errorTrigger": true
+      },
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "text": "=FLOW 3 ERROR ALERT\n\nWorkflow: {{ $('Error Trigger').first().json.workflow.name }}\nFailed Node: {{ $('Error Trigger').first().json.execution.lastNodeExecuted }}\nError: {{ $('Error Trigger').first().json.execution.error.message }}\nAttempt: {{ $('Error Trigger').first().json.execution.attemptNumber }}\n\nCheck n8n execution history for details.\n— ELEVANTA System Monitor",
+        "additionalFields": {
+          "chat_id": "YOUR_ADMIN_CHAT_ID"
+        }
+      },
+      "name": "Alert Admin on Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [470, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alert Admin on Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": true,
+    "executionTimeout": 30000
+  },
+  "active": false
+}

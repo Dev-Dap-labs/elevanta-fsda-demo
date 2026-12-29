@@ -1,0 +1,172 @@
+{
+  "name": "Flow 2 — Daily 6-Day Staleness Reminder",
+  "description": "Checks Google Sheets for clients past 6 days since last stock update. Sends Telegram alert to pharmacist + admin.",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1440
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger (Daily IST)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [250, 300],
+      "alwaysOpenAftersetting": true
+    },
+    {
+      "parameters": {
+        "sheetId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": "",
+        "options": {
+          "limit": 0
+        }
+      },
+      "name": "Get All Clients",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [470, 300],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "YOUR_GS_CREDENTIAL_ID",
+          "name": "ELEVANTA Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runEach",
+        "jsCode": "// Compute days since last update\nconst lastUpdate = new Date($json.last_updated_utc);\nconst now = new Date();\nconst daysOld = (now - lastUpdate) / 86400000;\n\n// Only trigger at day 6 (24 hours before 7-day FSDA window)\nconst today = new Date().toLocaleDateString('en-IN');\nconst alreadyReminded = $json.reminder_sent_date === today;\n\nif (daysOld >= 6 && daysOld < 7 && !alreadyReminded) {\n  return [{\n    json: {\n      chat_id: $json.telegram_chat_id,\n      admin_chat_id: $json.admin_chat_id,\n      pharmacy_name: $json.pharmacy_name,\n      days_old: Math.floor(daysOld),\n      last_updated: $json.last_updated_utc,\n      github_repo: $json.github_repo,\n      github_owner: $json.github_owner,\n      url: 'https://' + ($json.custom_domain || $json.github_repo.replace('fsda-', '')) + '.pages.dev'\n    }\n  }];\n}\n\nreturn [];\n"
+      },
+      "name": "Filter Day 6 Clients",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [690, 300]
+    },
+    {
+      "parameters": {
+        "text": "=PHARMACY={{$json.pharmacy_name}}\n\nAlert: Your 7-day UP FSDA stock update window expires in 24 hours.\nLast update: {{ $('Filter Day 6 Clients').first().json.last_updated.slice(0,10) }} ({{ $('Filter Day 6 Clients').first().json.days_old }} days ago).\n\nPlease send your updated stock list via Telegram or visit: {{ $('Filter Day 6 Clients').first().json.url }}\n\n— ELEVANTA FSDA Compliance Bot",
+        "replyToTrigger": true,
+        "additionalFields": {
+          "chat_id": "={{ $json.chat_id }}"
+        }
+      },
+      "name": "Alert Pharmacist",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [910, 150],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "=FLOW 2 ALERT: {{ $('Filter Day 6 Clients').first().json.pharmacy_name }} is at day {{ $('Filter Day 6 Clients').first().json.days_old }} since last stock update. Pharmacist has been alerted. URL: {{ $('Filter Day 6 Clients').first().json.url }}",
+        "additionalFields": {
+          "chat_id": "={{ $('Filter Day 6 Clients').first().json.admin_chat_id }}"
+        }
+      },
+      "name": "Alert Admin",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [910, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sheetId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": "",
+        "matchBehavior": "column name",
+        "cell": "reminder_sent_date",
+        "value": "={{new Date().toLocaleDateString('en-IN')}}"
+      },
+      "name": "Mark Reminder Sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1130, 300],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "YOUR_GS_CREDENTIAL_ID",
+          "name": "ELEVANTA Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Daily IST)": {
+      "main": [
+        [
+          {
+            "node": "Get All Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Clients": {
+      "main": [
+        [
+          {
+            "node": "Filter Day 6 Clients",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Day 6 Clients": {
+      "main": [
+        [
+          {
+            "node": "Alert Pharmacist",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Admin": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": true,
+    "executionTimeout": 60000
+  },
+  "active": false
+}

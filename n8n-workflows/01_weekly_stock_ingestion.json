@@ -1,0 +1,333 @@
+{
+  "name": "Flow 1 — Weekly Stock Ingestion (Telegram → n8n Validator → GitHub)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "receiveMethod": "webhook",
+        "options": {}
+      },
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sheetId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": "",
+        "options": {
+          "query": "=QUERY(ELEVANTA_FSDA_Clients!A:G,\"SELECT C WHERE A = '\" & TEXT('Telegram Trigger'.first().json.message.chat.id) & \"'\")"
+        }
+      },
+      "name": "Lookup Client",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [470, 300],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "YOUR_GS_CREDENTIAL_ID",
+          "name": "ELEVANTA Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.chat_id}}",
+              "value2": "={{$('Telegram Trigger').first().json.message.chat.id.toString()}}"
+            }
+          ]
+        }
+      },
+      "name": "Authorized Client?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "text": "Unauthorized account: {{ $json.message.chat.id }}. Contact ELEVANTA support.",
+        "replyToTrigger": true,
+        "additionalFields": {}
+      },
+      "name": "Reply Unauthorized",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [940, 150],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileId": "={{ $('Telegram Trigger').first().json.message.document?.file_id }}",
+        "mode": "download"
+      },
+      "name": "Download File",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "fileName": {
+          "__rl": true,
+          "value": "stock_export",
+          "mode": "list"
+        },
+        "additionalFields": {}
+      },
+      "name": "Parse CSV/Excel",
+      "type": "n8n-nodes-base.sheet",
+      "typeVersion": 1,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const validator = require('./n8n_stock_validator.js');\n// In n8n, paste the full n8n_stock_validator.js content inline here.\n// The file is provided separately in the project root.\n// This node references the logic defined in that file.\nreturn $input.all();"
+      },
+      "name": "Validate & Sanitize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$('Validate & Sanitize').first().json.status}}",
+              "value2": "APPROVED"
+            }
+          ]
+        }
+      },
+      "name": "Is Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "text": "REJECTED: {{ $json.warnings.slice(0, 5).join('; ') }}. Previous live stock list unchanged.",
+        "replyToTrigger": true
+      },
+      "name": "Reply Rejected",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [1800, 150],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "https://api.github.com/repos/{{ $('Lookup Client').first().json.github_owner }}/{{ $('Lookup Client').first().json.github_repo }}/contents/data/stock.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $credentialsexpressions['authorization'] = 'Bearer ' + $('GitHub PAT').first().json.token }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyDefines": {
+          "message": "Weekly stock update {{ $('Validate & Sanitize').first().json.payload.last_updated_utc.slice(0, 10) }} ({{ $('Validate & Sanitize').first().json.payload.total_skus }} SKUs)",
+          "content": "={{ Buffer.from(JSON.stringify($('Validate & Sanitize').first().json.payload, null, 2), 'utf8').toString('base64') }}",
+          "branch": "={{ $('Lookup Client').first().json.github_branch || 'main' }}"
+        },
+        "options": {}
+      },
+      "name": "Commit to GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 300]
+    },
+    {
+      "parameters": {
+        "text": "Upload successful! {{ $('Validate & Sanitize').first().json.validCount }} SKUs published. Live site refreshes in ~30-60s. Timestamp: {{ $('Validate & Sanitize').first().json.payload.last_updated_utc }}",
+        "replyToTrigger": true
+      },
+      "name": "Reply Confirmed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [2020, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "ELEVANTA FSDA Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sheetId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": "",
+        "matchBehavior": "column name",
+        "cell": "A2",
+        "value": "={{new Date().toISOString()}}"
+      },
+      "name": "Update Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [2020, 450],
+      "credentials": {
+        "googleSheetsOAuth2": {
+          "id": "YOUR_GS_CREDENTIAL_ID",
+          "name": "ELEVANTA Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lookup Client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lookup Client": {
+      "main": [
+        [
+          {
+            "node": "Authorized Client?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized Client?": {
+      "main": [
+        [
+          {
+            "node": "Download File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reply Unauthorized",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download File": {
+      "main": [
+        [
+          {
+            "node": "Parse CSV/Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse CSV/Excel": {
+      "main": [
+        [
+          {
+            "node": "Validate & Sanitize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Sanitize": {
+      "main": [
+        [
+          {
+            "node": "Is Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Approved?": {
+      "main": [
+        [
+          {
+            "node": "Commit to GitHub",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reply Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit to GitHub": {
+      "main": [
+        [
+          {
+            "node": "Reply Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Confirmed": {
+      "main": [
+        [
+          {
+            "node": "Update Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": true,
+    "executionTimeout": 120000
+  },
+  "active": false
+}
