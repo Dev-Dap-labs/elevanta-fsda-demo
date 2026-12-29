@@ -365,76 +365,12 @@
     }, 800);
   }
 
-  /* ── QR Code generation (lightweight, no external lib) ───────── */
+  /* ── QR Code generation (real QR, EC Level M, self-hosted) ──── */
   function generateQR(text) {
     var canvas = document.getElementById("qr-canvas");
     if (!canvas) return;
-    var ctx = canvas.getContext("2d");
-    var size = 200;
-    canvas.width = size;
-    canvas.height = size;
-
-    // Simple QR-like pattern (for demo; production use a real QR lib)
-    // This generates a deterministic visual pattern from the URL hash
-    var hash = 0;
-    for (var i = 0; i < text.length; i++) {
-      hash = (hash * 31 + text.charCodeAt(i)) | 0;
-    }
-
-    var gridSize = 21;
-    var cellSize = size / gridSize;
-
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#000";
-
-    // Position detection patterns (3 corners)
-    function drawFinder(x, y) {
-      for (var r = 0; r < 7; r++) {
-        for (var c = 0; c < 7; c++) {
-          if (
-            r === 0 ||
-            r === 6 ||
-            c === 0 ||
-            c === 6 ||
-            (r >= 2 && r <= 4 && c >= 2 && c <= 4)
-          ) {
-            ctx.fillRect((x + c) * cellSize, (y + r) * cellSize, cellSize, cellSize);
-          }
-        }
-      }
-    }
-
-    drawFinder(0, 0);
-    drawFinder(gridSize - 7, 0);
-    drawFinder(0, gridSize - 7);
-
-    // Timing patterns
-    for (var i = 8; i < gridSize - 8; i++) {
-      if (i % 2 === 0) {
-        ctx.fillRect(i * cellSize, 6 * cellSize, cellSize, cellSize);
-        ctx.fillRect(6 * cellSize, i * cellSize, cellSize, cellSize);
-      }
-    }
-
-    // Data area - deterministic pattern from URL
-    var seed = Math.abs(hash);
-    for (var row = 0; row < gridSize; row++) {
-      for (var col = 0; col < gridSize; col++) {
-        // Skip finder patterns and timing
-        if (
-          (row < 8 && col < 8) ||
-          (row < 8 && col >= gridSize - 8) ||
-          (row >= gridSize - 8 && col < 8)
-        )
-          continue;
-        if (row === 6 || col === 6) continue;
-        if (seed % 3 === 0) {
-          ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
-        }
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      }
-    }
+    // Render real QR code with 4-cell quiet zone
+    QRCode.render(canvas, text, { modulePx: 8, quietZone: 4 });
   }
 
   /* ── Data loading ────────────────────────────────────────────── */
