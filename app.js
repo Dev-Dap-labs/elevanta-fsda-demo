@@ -11,11 +11,13 @@
   const DEBOUNCE_MS = 200;
   const PROFILE_URL = "./data/profile.json";
   const STOCK_URL = "./data/stock.json";
+  const FETCH_TIMEOUT_MS = 15000;
   let allItems = [];
   let filteredItems = [];
   let currentPage = 1;
   let debounceTimer = null;
   let profile = null; // loaded once, drives statutory fields
+  let isDemoMode = false;
 
   /* ── Language state ──────────────────────────────────────────── */
   let lang = "en"; // "en" | "hi"
@@ -116,7 +118,7 @@
       premises: "परिसर पता",
       weeklyStock: "साप्ताहिक उपलब्ध स्टॉक सूची",
       brand: "ब्रांड नाम",
-      generic: "लवण नाम / लवण नाम",
+      generic: "सामान्य / लवण नाम",
       manufacturer: "निर्माता",
       pack: "पैक आकार",
       mrp: "MRP (रु.)",
@@ -129,15 +131,15 @@
       pageOf: "में से",
       prev: "पिछला",
       next: "अगला",
-      scanMsg: "दवा स्टॉक व मूल्य देखने के लिए स्कैन करें",
+      scanMsg: "दवा स्टॉक और मूल्य देखने के लिए स्कैन करें",
       ptrInfo:
-        "PTR (रीटेलर को मूल्य) — अधिकतम मूल्य जिस पर हॉस्पिटल फार्मेसी व्हीलसेलर से दवा खरीद सकती है।",
+        "PTR (थोक विक्रेता मूल्य) — अधिकतम मूल्य जिस पर हॉस्पिटल फार्मेसी व्हीलसेलर या डीलर से दवा खरीद सकती है।",
       ptcInfo:
         "PTC (कॉन्स्यूमर को मूल्य) — अधिकतम मूल्य जिस पर फार्मेसी रोगी को बेच सकती है। नियमों के अनुसार, PTC PTR + 100% मार्जिन से अधिक नहीं होना चाहिए।",
       updateWarning:
         "⚠ स्टॉक अपडेट समय पर नहीं हुआ — UP FSDA सर्कुलर 3208 के अनुसार कम से कम हर 7 दिन में अपडेट करना आवश्यक है।",
       auditMode: "इंस्पेक्टर ऑडिट मोड",
-      auditModeDesc: "Drug Inspector जांच चेकलिस्ट के साथ एनोटेशन के साथ देखें।",
+      auditModeDesc: "ड्रग इंस्पेक्टर की जांच चेकलिस्ट के अनुसार एनोटेशन के साथ देखें।",
       retailMode: "रीटेल फार्मेसी",
       hospitalMode: "हॉस्पिटल फार्मेसी",
       qrTitle: "काउंटर QR स्टैंडी डाउनलोड करें",
@@ -326,8 +328,8 @@
   /* ── CSV-safe field (formula-injection guard) ────────────────── */
   function csvField(v) {
     var s = String(v != null ? v : "");
-    // Prefix with single-quote if value starts with = + - @ (Excel formula triggers)
-    if (s.length > 0 && "[=+@-]".indexOf(s[0]) >= 0) { return "'" + s; }
+    // Prefix with single-quote if value starts with = + - @ ~ ` (Excel/LibreOffice formula triggers)
+    if (s.length > 0 && "[=+@\-~` ]".indexOf(s[0]) >= 0) { return "'" + s; }
     return s;
   }
 
@@ -493,6 +495,24 @@
     }
   }
 
+  /* ── Offline detection ──────────────────────────────────────── */
+  function checkOnlineStatus() {
+    var banner = document.getElementById("data-error-banner");
+    if (!banner) return;
+    if (!navigator.onLine) {
+      banner.textContent = "⚠ Offline — Network connection lost. Page will load cached data or show demo data.";
+      banner.style.display = "block";
+    } else if (banner.textContent.indexOf("Offline") === 0 && !isDemoMode) {
+      // Back online and no data error — hide offline banner
+      banner.style.display = "none";
+    }
+  }
+  if (navigator.onLine !== undefined) {
+    window.addEventListener("online", checkOnlineStatus);
+    window.addEventListener("offline", function () { checkOnlineStatus(); });
+    checkOnlineStatus();
+  }
+
   /* ── Save audit entry to localStorage ──────────────────────── */
   function saveAuditEntry(dateStr, text, status) {
     try {
@@ -528,11 +548,18 @@
           nameEl.textContent = profile.pharmacy_name;
         }
 
-        // Drug licences
+        // Drug licences — include validity dates (Circular 3208 mandatory)
         var licEl = document.getElementById("drug-licence");
         if (licEl && profile.licences && profile.licences.length > 0) {
           var licText = profile.licences.map(function (l) {
-            return l.number;
+            var text = l.number;
+            if (l.valid_till) {
+              var v = new Date(l.valid_till);
+              text += " (valid till " + v.toLocaleDateString("en-IN", {
+                day: "2-digit", month: "short", year: "numeric"
+              }) + ")";
+            }
+            return text;
           }).join(" / ");
           licEl.textContent = licText;
         }
@@ -566,6 +593,7 @@
           photoImg.src = profile.pharmacist.photo_url;
           photoImg.alt = t("pharmacistPhotoAlt");
           photoImg.style.cssText = "width:48px;height:48px;border-radius:50%;object-fit:cover;margin-left:8px;vertical-align:middle;";
+          photoImg.onerror = function () { this.style.display = "none"; };
           photoEl.appendChild(photoImg);
         }
 
@@ -578,9 +606,9 @@
         lastUpdate.textContent = formatDate(data.last_updated_utc);
       }
 
-      // Check staleness
+      // Check staleness — "at least once every 7 days" means day 7 is still valid
       var d = daysSince(data.last_updated_utc);
-      if (updateWarning && d >= 7) {
+      if (updateWarning && d > 7) {
         updateWarning.style.display = "block";
         var warningText = document.getElementById("update-warning-text");
         if (warningText) warningText.textContent = t("updateWarning");
@@ -592,12 +620,16 @@
     } catch (err) {
       // Demo mode: render sample data if no stock.json
       console.warn("stock.json load failed, using demo data:", err);
-      // Show visible error banner before falling back to demo data
+      // Show visible DEMO mode banner — never masquerade demo data as production
       var errorBanner = document.getElementById("data-error-banner");
       if (errorBanner) {
-        errorBanner.textContent = "Unable to load stock data from server. Showing demo data for preview.";
+        var errMsg = err && err.message
+          ? "⚠ DEMO MODE — Could not reach server (" + err.message + "). Showing demo data for preview only."
+          : "⚠ DEMO MODE — Could not reach server. Showing demo data for preview only.";
+        errorBanner.textContent = errMsg;
         errorBanner.style.display = "block";
       }
+      isDemoMode = true;
       loadDemoData();
     }
   }
@@ -740,7 +772,7 @@
     renderTable();
 
     if (lastUpdate) {
-      lastUpdate.textContent = formatDate(new Date().toISOString().slice(0, 10));
+      lastUpdate.textContent = "[DEMO] " + formatDate("2026-12-01");
     }
     generateQR(window.location.href);
   }

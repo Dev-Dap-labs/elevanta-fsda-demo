@@ -503,6 +503,18 @@
       .info-label { font-size: 0.7rem; }
       .info-value { font-size: 0.85rem; }
     }
+    /* ── Very small mobile (360px) ──────────────────────────────── */
+    @media (max-width: 400px) {
+      .header h1 { font-size: 1.1rem; }
+      .card { padding: 0.75rem; }
+      table { font-size: 0.78rem; min-width: 520px; }
+      th, td { padding: 0.4rem 0.25rem; white-space: normal; word-break: break-word; }
+      .toolbar button { flex: 1 1 45%; font-size: 0.75rem; padding: 0.4rem 0.5rem; }
+      .pagination button { padding: 0.4rem 0.8rem; font-size: 0.8rem; min-height: 44px; }
+      .info-label { font-size: 0.65rem; }
+      .info-value { font-size: 0.8rem; }
+      .audit-toggle { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+    }
 
     /* ── FAQ Section ───────────────────────────────────────────── */
     .faq-section {
@@ -728,17 +740,18 @@
       <!-- Toolbar -->
       <div class="toolbar">
         <button id="export-csv" class="toolbar-btn" aria-label="Export stock data as CSV">Export CSV</button>
-        <button class="col-toggle" data-col="3" aria-label="Toggle Pack Size column">Pack Size</button>
-        <button class="col-toggle" data-col="4" aria-label="Toggle MRP column">MRP</button>
-        <button class="col-toggle" data-col="5" aria-label="Toggle PTR column">PTR</button>
-        <button class="col-toggle" data-col="6" aria-label="Toggle PTC column">PTC</button>
-        <button class="col-toggle" data-col="7" aria-label="Toggle Qty column">Qty</button>
+        <button class="col-toggle" data-col="3" aria-label="Toggle Manufacturer column">Manufacturer</button>
+        <button class="col-toggle" data-col="4" aria-label="Toggle Pack Size column">Pack Size</button>
+        <button class="col-toggle" data-col="5" aria-label="Toggle MRP column">MRP</button>
+        <button class="col-toggle" data-col="6" aria-label="Toggle PTR column">PTR</button>
+        <button class="col-toggle" data-col="7" aria-label="Toggle PTC column">PTC</button>
+        <button class="col-toggle" data-col="8" aria-label="Toggle Status column">Status</button>
       </div>
 
       <!-- PTR/PTC Info Links -->
       <div style="margin-bottom: 0.75rem;">
-        <a href="javascript:void(0)" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; <span data-i18n="ptrPtcTransparency">PTR / PTC Transparency</span></a>
-        <a href="javascript:void(0)" id="qty-info-link" style="font-size: 0.8rem;">&#9432; <span data-i18n="stockQuantityNote">Stock Quantity (weekly closing)</span></a>
+        <a href="#" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; <span data-i18n="ptrPtcTransparency">PTR / PTC Transparency</span></a>
+        <a href="#" id="qty-info-link" style="font-size: 0.8rem;">&#9432; <span data-i18n="stockQuantityNote">Stock Quantity (weekly closing)</span></a>
       </div>
 
       <!-- Stock Table -->
@@ -834,7 +847,7 @@
       </details>
       <details class="faq-item">
         <summary>Where can I find the official circular?</summary>
-        <p>The official UP FSDA circular can be accessed via the Department of Drug Control Uttar Pradesh website at <a href="https://upfsda.org/" target="_blank" rel="noopener">upfsda.org</a>. For technical support, contact ELEVANTA.</p>
+        <p>The official UP FSDA circular can be accessed via the Department of Drug Control Uttar Pradesh website at <a href="https://fsda.up.gov.in/" target="_blank" rel="noopener">fsda.up.gov.in</a>. For technical support, contact ELEVANTA.</p>
       </details>
     </section>
 
