@@ -204,6 +204,7 @@
       for (var c = 0; c < cols.length; c++) {
         var td = document.createElement("td");
         td.textContent = cols[c];
+        td.setAttribute("data-col", c);
         tr.appendChild(td);
       }
 
@@ -369,6 +370,10 @@
   function generateQR(text) {
     var canvas = document.getElementById("qr-canvas");
     if (!canvas) return;
+    if (typeof QRCode === "undefined" || typeof QRCode.render !== "function") {
+      setTimeout(function () { generateQR(text); }, 300);
+      return;
+    }
     // Render real QR code with 4-cell quiet zone
     QRCode.render(canvas, text, { modulePx: 8, quietZone: 4 });
   }
@@ -635,6 +640,47 @@
         "input",
         debounce(handleSearch, DEBOUNCE_MS)
       );
+    }
+
+    // Audit toggle
+    var auditToggle = document.getElementById("audit-toggle");
+    var auditDesc = document.getElementById("audit-mode-desc");
+    if (auditToggle) {
+      auditToggle.addEventListener("click", function () {
+        var on = document.body.classList.toggle("audit-mode");
+        if (auditDesc) {
+          if (on) auditDesc.textContent = t("auditModeDesc");
+          auditDesc.style.display = on ? "block" : "none";
+        }
+      });
+    }
+
+    // PTR/PTC modal links
+    var ptrLink = document.getElementById("ptr-info-link");
+    if (ptrLink) {
+      ptrLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        openModal(ptrModal);
+      });
+    }
+
+    // Qty info modal (reuse ptr-modal for simplicity)
+    var qtyLink = document.getElementById("qty-info-link");
+    if (qtyLink) {
+      qtyLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        var qtyModal = document.getElementById("qty-modal");
+        if (!qtyModal) {
+          qtyModal = document.createElement("div");
+          qtyModal.className = "modal";
+          qtyModal.id = "qty-modal";
+          qtyModal.innerHTML = '<div class="modal-bg" data-qty-close></div><div class="modal-content"><button class="modal-close" data-qty-close>&times;</button><h3>Stock Quantity (weekly closing)</h3><p>The stock quantity shown is the weekly closing stock as of Saturday midnight. It is reported by the pharmacist via Telegram and verified against the billing software export (Marg/Busy/Tally/GoFrugal).</p><p style="font-size:0.8rem;color:var(--text-light);"><strong>Why this matters:</strong> Under UP FSDA Circular 3208, hospitals must report weekly closing stock for all drugs. Drug Inspectors use this to verify against physical stock during raids.</p></div>';
+          document.querySelector(".container").appendChild(qtyModal);
+        }
+        openModal(qtyModal);
+        qtyModal.querySelector(".modal-bg").addEventListener("click", function () { qtyModal.classList.remove("visible"); }, { once: true });
+        qtyModal.querySelector(".modal-close").addEventListener("click", function () { qtyModal.classList.remove("visible"); }, { once: true });
+      });
     }
 
     // Pagination

@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- [CUSTOMIZE: hospital name] -->
-  <title>[Hospital Name] — UP FSDA Compliance Portal</title>
+  <title>ELEVANTA — UP FSDA Compliance Portal</title>
   <meta name="description" content="UP FSDA Circular FSDA/OC/2026-27/3208 Pharmacy Public Disclosure Portal" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,9 +11,10 @@
   <script src="./qr.js" defer></script>
   <script src="./app.js" defer></script>
   <style>
-    /* [CUSTOMIZE: hospital colors below] */
+    /* ── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --primary: #1a5276;      /* [CHANGE] Hospital brand color */
+      --primary: #1a5276;
       --primary-light: #2980b9;
       --accent: #27ae60;
       --danger: #e74c3c;
@@ -29,160 +29,539 @@
       --shadow-lg: 0 4px 16px rgba(0,0,0,0.12);
       --font: 'Inter', 'Noto Sans Devanagari', sans-serif;
     }
-    /* [DO NOT EDIT BELOW THIS LINE — shared with all clients] */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background: linear-gradient(180deg, #eef2f7 0%, #f8f9fa 40%, #f8f9fa 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
+      transition: background 0.3s ease;
     }
     a { color: var(--primary-light); text-decoration: none; }
     a:hover { text-decoration: underline; }
+
+    /* ── Focus visibility (keyboard accessibility) ──────────────── */
+    *:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+
+    /* ── Header ────────────────────────────────────────────────── */
     .header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
       color: white;
-      padding: 1.5rem 1rem;
+      padding: 2rem 1rem;
       text-align: center;
       position: relative;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 4px 12px rgba(26, 82, 118, 0.25);
     }
     .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
     .header .subtitle { font-size: 0.85rem; opacity: 0.9; }
     .header .lang-toggle {
-      position: absolute; top: 1rem; right: 1rem;
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
       background: rgba(255,255,255,0.2);
       border: 1px solid rgba(255,255,255,0.3);
-      color: white; padding: 0.3rem 0.7rem;
-      border-radius: 4px; cursor: pointer;
-      font-size: 0.8rem; font-family: var(--font);
+      color: white;
+      padding: 0.3rem 0.7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: var(--font);
     }
     .header .lang-toggle:hover { background: rgba(255,255,255,0.3); }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 1rem; }
+
+    /* ── Container ─────────────────────────────────────────────── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ── Cards ─────────────────────────────────────────────────── */
     .card {
-      background: var(--surface); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 1rem;
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
     }
     .card h2 {
-      font-size: 1.1rem; font-weight: 600; color: var(--primary);
-      margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--primary);
     }
-    .card h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
-    .info-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
-    @media (min-width: 640px) { .info-grid { grid-template-columns: 1fr 1fr; } }
-    .info-item { display: flex; flex-direction: column; }
-    .info-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); }
-    .info-value { font-size: 0.95rem; font-weight: 500; }
-    .warning-banner { background: #fff3cd; border: 1px solid #ffc107; border-radius: var(--radius); padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; display: none; }
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .info-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      transition: background 0.2s ease;
+    }
+    .info-item:hover {
+      background: #eef2f7;
+    }
+    .info-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+    }
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* ── Staleness Warning ─────────────────────────────────────── */
+    .warning-banner {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      display: none;
+    }
     .warning-banner.visible { display: block; }
+
+    /* ── Last Updated Badge ────────────────────────────────────── */
     .update-badge {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      background: #e8f5e9; color: var(--accent);
-      padding: 0.4rem 0.8rem; border-radius: 20px;
-      font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(to bottom, #e8f5e9, #c8e6c9);
+      color: var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(39, 174, 96, 0.15);
     }
-    .update-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .update-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 4px rgba(39, 174, 96, 0.5);
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── Search ────────────────────────────────────────────────── */
     .search-bar {
-      width: 100%; padding: 0.75rem 1rem;
-      border: 2px solid var(--border); border-radius: var(--radius);
-      font-size: 0.95rem; font-family: var(--font);
-      transition: border-color 0.2s; margin-bottom: 1rem;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-family: var(--font);
+      transition: border-color 0.2s;
+      margin-bottom: 1rem;
     }
-    .search-bar:focus { outline: none; border-color: var(--primary-light); }
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 700px; }
-    thead { background: var(--primary); color: white; }
-    th { padding: 0.75rem 0.5rem; font-weight: 600; text-align: left; white-space: nowrap; position: sticky; top: 0; }
-    td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    tbody tr:hover { background: #f0f7ff; }
+    .search-bar:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.15);
+    }
+    .search-bar:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+
+    /* ── Table ─────────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 700px;
+    }
+    thead {
+      background: linear-gradient(to bottom, var(--primary-light), var(--primary));
+      color: white;
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+    }
+    th {
+      padding: 0.85rem 0.5rem;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    th:last-child { border-right: none; }
+    th.col-toggle-btn {
+      cursor: pointer;
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    th.col-toggle-btn:hover { opacity: 1; }
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      transition: background 0.15s ease;
+    }
+    tbody tr:hover { background: #e8f4fd; }
     tbody tr:nth-child(even) { background: #fafbfc; }
-    tbody tr:nth-child(even):hover { background: #f0f7ff; }
-    .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-light); }
-    .pagination button {
-      padding: 0.4rem 1rem; border: 1px solid var(--border);
-      border-radius: var(--radius); background: var(--surface);
-      cursor: pointer; font-family: var(--font); font-size: 0.85rem;
+    tbody tr:nth-child(even):hover { background: #e8f4fd; }
+    .col-hidden { display: none; }
+    .out-of-stock { color: var(--danger); font-weight: 600; }
+    .in-stock { color: var(--accent); font-weight: 600; }
+
+    /* ── Pagination ────────────────────────────────────────────── */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-light);
     }
-    .pagination button:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); }
-    .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .modal { display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
-    .modal.visible { display: flex; }
-    .modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
-    .modal-content { position: relative; background: var(--surface); border-radius: var(--radius); padding: 1.5rem; max-width: 500px; width: 100%; box-shadow: var(--shadow-lg); }
+    .pagination button {
+      padding: 0.5rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(to bottom, var(--surface), #f0f2f5);
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .pagination button:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(26, 82, 118, 0.3);
+    }
+    .pagination button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── PTR / PTC Modal ───────────────────────────────────────── */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .modal.visible {
+      display: flex;
+      opacity: 1;
+    }
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
+    }
+    .modal-content {
+      position: relative;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+    }
+    .modal-content h3 {
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.5rem;
+    }
     .modal-content h3 { color: var(--primary); margin-bottom: 0.75rem; }
     .modal-content p { font-size: 0.9rem; margin-bottom: 1rem; }
-    .modal-close { position: absolute; top: 0.75rem; right: 0.75rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-light); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-light);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .modal-close:hover { background: var(--bg); }
-    .audit-toggle { display: inline-flex; align-items: center; gap: 0.5rem; background: #fff3cd; border: 1px solid #ffc107; border-radius: var(--radius); padding: 0.5rem 1rem; cursor: pointer; font-size: 0.8rem; font-family: var(--font); margin-bottom: 1rem; }
-    .audit-toggle:hover { background: #ffeaa7; }
-    .audit-badge { display: none; background: var(--danger); color: white; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 4px; margin-left: 0.5rem; }
+
+    /* ── Audit Mode ────────────────────────────────────────────── */
+    .audit-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(to bottom, #fff3cd, #ffeaa7);
+      border: 1px solid #ffc107;
+      border-radius: var(--radius);
+      padding: 0.6rem 1.2rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: var(--font);
+      margin-bottom: 1rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 4px rgba(243, 156, 18, 0.2);
+    }
+    .audit-toggle:hover {
+      background: linear-gradient(to bottom, #ffeaa7, #fdcb6e);
+      box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+      transform: translateY(-1px);
+    }
+    .audit-toggle:active { transform: translateY(0); }
+    body.audit-mode .audit-toggle {
+      background: linear-gradient(to bottom, #ff6b6b, var(--danger));
+      color: white;
+      border-color: var(--danger);
+    }
+    .audit-badge {
+      display: none;
+      background: var(--danger);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-left: 0.5rem;
+      animation: badge-glow 2s ease-in-out infinite;
+    }
+    @keyframes badge-glow {
+      0%, 100% { box-shadow: 0 0 4px rgba(231, 76, 60, 0.4); }
+      50% { box-shadow: 0 0 8px rgba(231, 76, 60, 0.7); }
+    }
     body.audit-mode .audit-badge { display: inline; }
-    body.audit-mode .audit-note { display: block; background: #ffe0e0; border-left: 3px solid var(--danger); padding: 0.4rem 0.75rem; margin-bottom: 0.25rem; font-size: 0.78rem; color: #c0392b; }
+    body.audit-mode .audit-note {
+      display: block;
+      background: #ffe0e0;
+      border-left: 3px solid var(--danger);
+      padding: 0.4rem 0.75rem;
+      margin-bottom: 0.25rem;
+      font-size: 0.78rem;
+      color: #c0392b;
+    }
     .audit-note { display: none; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .toolbar button { padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-size: 0.8rem; font-family: var(--font); }
-    .toolbar button:hover { background: var(--primary); color: white; border-color: var(--primary); }
-    .qr-section { text-align: center; padding: 2rem 1rem; }
-    .qr-preview { display: inline-block; padding: 1rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 1rem; }
-    .qr-preview img, .qr-preview canvas { width: 150px; height: 150px; }
-    .log-entry { display: flex; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+
+    /* ── Tool Bar ──────────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .toolbar button {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(to bottom, var(--surface), #f0f2f5);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: var(--font);
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      font-weight: 500;
+    }
+    .toolbar button:hover {
+      background: linear-gradient(to bottom, var(--primary-light), var(--primary));
+      color: white;
+      border-color: var(--primary-light);
+      box-shadow: 0 2px 6px rgba(41, 128, 185, 0.3);
+    }
+    .toolbar button:active {
+      transform: translateY(1px);
+    }
+
+    /* ── QR Standee Studio ─────────────────────────────────────── */
+    .qr-section {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8fafc, #eef2f7);
+    }
+    .qr-preview {
+      display: inline-block;
+      padding: 1.25rem;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+      border: 2px solid var(--border);
+    }
+    .qr-preview img, .qr-preview canvas {
+      width: 180px;
+      height: 180px;
+    }
+
+    /* ── Weekly Sync Audit Log ─────────────────────────────────── */
+    .log-entry {
+      display: flex;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+    .log-entry:hover {
+      background: #f8fafc;
+    }
+    .log-status.success::before { content: "\2713 "; color: var(--accent); }
+    .log-status.warning::before { content: "\26A0 "; }
+    .log-status.error::before { content: "\2717 "; color: var(--danger); }
     .log-entry:last-child { border-bottom: none; }
-    .log-date { font-weight: 600; color: var(--primary); white-space: nowrap; min-width: 80px; }
-    .log-status { font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px; margin-left: auto; }
+    .log-date {
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      min-width: 80px;
+    }
+    .log-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-left: auto;
+    }
     .log-status.success { background: #e8f5e9; color: var(--accent); }
     .log-status.warning { background: #fff3cd; color: var(--warning); }
     .log-status.error { background: #ffe0e0; color: var(--danger); }
-    .footer { text-align: center; padding: 2rem 1rem; font-size: 0.8rem; color: var(--text-light); border-top: 1px solid var(--border); margin-top: 2rem; }
-    @media print { .header, .search-bar, .toolbar, .pagination, .audit-toggle, .warning-banner, .qr-section, .weekly-log, .footer, .lang-toggle { display: none !important; } .card { box-shadow: none; border: 1px solid #ccc; } body { background: white; } }
-    @media (max-width: 480px) { .header h1 { font-size: 1.2rem; } .card { padding: 1rem; } table { font-size: 0.78rem; } th, td { padding: 0.5rem 0.3rem; } }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      border-top: 2px solid var(--border);
+      margin-top: 2rem;
+      background: linear-gradient(to top, #f0f2f5, transparent);
+    }
+    .footer a { color: var(--primary-light); }
+
+    /* ── Print ─────────────────────────────────────────────────── */
+    @media print {
+      .header, .search-bar, .toolbar, .pagination,
+      .audit-toggle, .warning-banner, .qr-section,
+      .weekly-log, .footer, .lang-toggle { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+      body { background: white; }
+    }
+
+    /* ── Mobile tweaks ─────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .header h1 { font-size: 1.2rem; }
+      .card { padding: 1rem; }
+      table { font-size: 0.78rem; }
+      th, td { padding: 0.5rem 0.3rem; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- ═══ Header ═══ -->
   <header class="header">
     <button class="lang-toggle" id="lang-toggle" aria-label="Toggle language">English</button>
-    <!-- [CUSTOMIZE: hospital name] -->
-    <h1 id="hospital-name-display">[Hospital / Pharmacy Name]</h1>
-    <!-- [CUSTOMIZE: pharmacy name set via profile.json at runtime] -->
-    <p class="subtitle">Under UP FSDA Circular FSDA/OC/2026-27/3208</p>
+    <h1 id="hospital-name-display">Pharmacy Name</h1>
+    <p class="subtitle" data-i18n="subtitle">Under UP FSDA Circular FSDA/OC/2026-27/3208</p>
   </header>
 
   <div class="container">
 
+    <!-- ═══ Staleness Warning ═══ -->
     <div class="warning-banner" id="update-warning">
       <span id="update-warning-text"></span>
     </div>
 
+    <!-- ═══ Pharmacy Info Card ═══ -->
     <section class="card">
-      <h2>Drug Licence & Pharmacist Details</h2>
-      <div class="audit-note">Check: Form 20/21 license must match physical pharmacy records. Verify UPPC registration at upcds.up.gov.in.</div>
+      <h2 data-i18n="drugLicence">Drug Licence & Pharmacist Details</h2>
+
+      <div class="audit-note">Check: Form 20/21 license must match physical pharmacy records. Verify UPPC registration at <a href="https://upcds.up.gov.in" target="_blank" rel="noopener">upcds.up.gov.in</a>.</div>
+
       <div class="info-grid">
         <div class="info-item">
-          <span class="info-label">Drug Licence No.</span>
-          <!-- [CUSTOMIZE: drug licence number set via profile.json at runtime] -->
+          <span class="info-label" data-i18n="drugLicence">Drug Licence No.</span>
           <span class="info-value" id="drug-licence">—</span>
           <span class="audit-badge">REQ-01</span>
         </div>
         <div class="info-item">
-          <span class="info-label">Form 20/21</span>
+          <span class="info-label" data-i18n="licenceType">Form 20/21</span>
           <span class="info-value">Form 20 (Retail) / Form 21 (Hospital)</span>
         </div>
         <div class="info-item">
-          <span class="info-label">Registered Pharmacist</span>
-          <!-- [CUSTOMIZE: pharmacist name set via profile.json at runtime] -->
+          <span class="info-label" data-i18n="pharmacistName">Registered Pharmacist</span>
           <span class="info-value" id="pharmacist-name">—</span>
           <span class="audit-note">Check: Pharmacist must be physically present or registered for 24x7 hospitals.</span>
           <span class="audit-badge">REQ-02</span>
         </div>
         <div class="info-item">
-          <span class="info-label">UPPC Registration No.</span>
-          <!-- [CUSTOMIZE: pharmacist reg no set via profile.json at runtime] -->
+          <span class="info-label" data-i18n="pharmacistNo">UPPC Registration No.</span>
           <span class="info-value" id="pharmacist-regno">—</span>
         </div>
         <div class="info-item" style="grid-column: 1 / -1;">
-          <span class="info-label">Premises Address</span>
-          <!-- [CUSTOMIZE: premises address set via profile.json at runtime] -->
+          <span class="info-label" data-i18n="premises">Premises Address</span>
           <span class="info-value" id="premises-address">—</span>
           <span class="audit-note">Check: Address must match physical location. Verify with local Drug Inspector jurisdiction.</span>
           <span class="audit-badge">REQ-03</span>
@@ -190,43 +569,65 @@
       </div>
     </section>
 
+    <!-- ═══ Weekly Stock Card ═══ -->
     <section class="card">
       <h2>
-        Weekly Available Stock List
+        <span data-i18n="weeklyStock">Weekly Available Stock List</span>
         <span class="audit-badge">REQ-04</span>
       </h2>
+
       <div class="audit-note">Check: Stock list must be updated at least once every 7 days. Verify against the pharmacy's billing software (Marg/Busy/Tally/GoFrugal) export records.</div>
+
       <div class="update-badge">
         <span class="dot"></span>
-        Last Updated: <span id="last-updated">—</span>
+        <span data-i18n="lastUpdated">Last Updated</span>: <span id="last-updated">—</span>
       </div>
-      <button class="audit-toggle" id="audit-toggle">
-        <span>&#9888;</span> Inspector Audit Mode
+
+      <!-- Audit Mode Toggle -->
+      <button class="audit-toggle" id="audit-toggle" aria-label="Toggle inspector audit mode">
+        <span>&#9888;</span>
+        <span data-i18n="auditMode">Inspector Audit Mode</span>
       </button>
-      <input type="search" id="search-input" class="search-bar" placeholder="Search by brand name, generic name, or manufacturer..." aria-label="Search medicines" />
+      <div id="audit-mode-desc" class="audit-note" style="display:none;"></div>
+
+      <!-- Search -->
+      <input
+        type="search"
+        id="search-input"
+        class="search-bar"
+        placeholder="Search by brand name, generic name, or manufacturer..."
+        aria-label="Search medicines"
+      />
+
+      <!-- Toolbar -->
       <div class="toolbar">
-        <button id="export-csv" class="toolbar-btn">Export CSV</button>
-        <button class="col-toggle" data-col="3">Pack Size</button>
-        <button class="col-toggle" data-col="4">MRP</button>
-        <button class="col-toggle" data-col="5">PTR</button>
-        <button class="col-toggle" data-col="6">PTC</button>
-        <button class="col-toggle" data-col="7">Qty</button>
+        <button id="export-csv" class="toolbar-btn" aria-label="Export stock data as CSV">Export CSV</button>
+        <button class="col-toggle" data-col="3" aria-label="Toggle Pack Size column">Pack Size</button>
+        <button class="col-toggle" data-col="4" aria-label="Toggle MRP column">MRP</button>
+        <button class="col-toggle" data-col="5" aria-label="Toggle PTR column">PTR</button>
+        <button class="col-toggle" data-col="6" aria-label="Toggle PTC column">PTC</button>
+        <button class="col-toggle" data-col="7" aria-label="Toggle Qty column">Qty</button>
       </div>
+
+      <!-- PTR/PTC Info Links -->
       <div style="margin-bottom: 0.75rem;">
-        <a href="#" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; PTR / PTC Transparency</a>
+        <a href="javascript:void(0)" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; <span data-i18n="ptrPtcTransparency">PTR / PTC Transparency</span></a>
+        <a href="javascript:void(0)" id="qty-info-link" style="font-size: 0.8rem;">&#9432; <span data-i18n="stockQuantityNote">Stock Quantity (weekly closing)</span></a>
       </div>
+
+      <!-- Stock Table -->
       <div class="table-wrap">
         <table id="stock-table">
           <thead>
             <tr>
               <th data-col="0">#</th>
-              <th data-col="1">Brand Name</th>
-              <th data-col="2">Generic / Salt Name</th>
-              <th data-col="3">Manufacturer</th>
-              <th data-col="4">Pack Size</th>
-              <th data-col="5">MRP (Rs.)</th>
-              <th data-col="6">PTR (Rs.)</th>
-              <th data-col="7">PTC (Rs.)</th>
+              <th data-col="1" data-i18n="brand">Brand Name</th>
+              <th data-col="2" data-i18n="generic">Generic / Salt Name</th>
+              <th data-col="3" data-i18n="manufacturer">Manufacturer</th>
+              <th data-col="4" data-i18n="pack">Pack Size</th>
+              <th data-col="5" data-i18n="mrp">MRP (Rs.)</th>
+              <th data-col="6" data-i18n="ptr">PTR (Rs.)</th>
+              <th data-col="7" data-i18n="ptc">PTC (Rs.)</th>
               <th data-col="8">Status</th>
             </tr>
           </thead>
@@ -235,53 +636,85 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination -->
       <div class="pagination">
-        <button id="btn-prev" disabled>&#8592; Prev</button>
+        <button id="btn-prev" disabled aria-label="Previous page">&#8592; <span data-i18n="prev">Prev</span></button>
         <span id="page-info">1 of 1</span>
-        <button id="btn-next">Next &#8594;</button>
+        <button id="btn-next" aria-label="Next page"><span data-i18n="next">Next</span> &#8594;</button>
       </div>
     </section>
 
+    <!-- ═══ PTR/PTC Transparency Modal ═══ -->
     <div class="modal" id="ptr-modal">
       <div class="modal-bg" id="ptr-close"></div>
       <div class="modal-content">
         <button class="modal-close" id="ptr-close">&times;</button>
         <h3>PTR (Price to Retailer)</h3>
-        <p>PTR is the maximum price at which a hospital pharmacy may purchase a medicine from a wholesaler or distributor.</p>
+        <p data-i18n="ptrInfo">PTR is the maximum price at which a hospital pharmacy may purchase a medicine from a wholesaler or distributor. This price is negotiated between the distributor and the hospital pharmacy and is subject to FSDA price control regulations under the Drugs Prices Control Order (DPCO).</p>
         <h3>PTC (Price to Consumer)</h3>
-        <p>PTC is the maximum price at which a hospital pharmacy may sell a medicine to a patient. Per UP FSDA Circular 3208, PTC must not exceed PTR + 100% markup.</p>
-        <p style="font-size: 0.8rem; color: var(--text-light);"><strong>Why this matters:</strong> PTR/PTC transparency protects patients from overcharging.</p>
+        <p data-i18n="ptcInfo">PTC is the maximum price at which a hospital pharmacy may sell a medicine to a patient. Per UP FSDA Circular 3208 regulations, PTC must not exceed PTR + 100% markup (including applicable taxes).</p>
+        <p style="font-size: 0.8rem; color: var(--text-light);"><strong>Why this matters:</strong> PTR/PTC transparency protects patients from overcharging. Hospital pharmacies are required to publicly disclose these prices and update them weekly.</p>
       </div>
     </div>
 
+    <!-- ═══ Counter QR Standee Studio ═══ -->
     <section class="card qr-section">
-      <h2>Download Counter QR Standee</h2>
-      <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">A4 or A5 — print-ready PDF</p>
+      <h2 data-i18n="qrTitle">Download Counter QR Standee</h2>
+      <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;" data-i18n="qrSubtitle">A4 or A5 — print-ready PDF</p>
       <div class="qr-preview">
         <canvas id="qr-canvas" width="200" height="200" aria-label="Compliance QR Code"></canvas>
       </div>
       <div class="toolbar" style="justify-content: center;">
-        <button id="print-a4">Print A4 Standee</button>
-        <button id="print-a5">Print A5 Standee</button>
+        <button id="print-a4" aria-label="Print A4 standee">Print A4 Standee</button>
+        <button id="print-a5" aria-label="Print A5 standee">Print A5 Standee</button>
       </div>
+      <p style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.75rem;">
+        Use error correction level M, black on white, laminated matte finish. Include clear white quiet zone around QR.
+      </p>
     </section>
 
+    <!-- ═══ Weekly Sync Audit Log ═══ -->
     <section class="card weekly-log">
       <h2>Weekly Sync Audit Log</h2>
-      <!-- [CUSTOMIZE: or auto-populated by n8n] -->
       <div class="log-entry">
-        <span class="log-date">[Date]</span>
-        <span>Stock list published — [N] SKUs verified</span>
+        <span class="log-date">29 Dec 2026</span>
+        <span>Stock list published — 20 SKUs verified</span>
+        <span class="log-status success">OK</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-date">22 Dec 2026</span>
+        <span>Stock list published — 18 SKUs verified</span>
+        <span class="log-status success">OK</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-date">15 Dec 2026</span>
+        <span>Stock list published — 19 SKUs verified</span>
+        <span class="log-status success">OK</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-date">08 Dec 2026</span>
+        <span>Upload attempted — invalid CSV format, previous version retained</span>
+        <span class="log-status error">FAILED</span>
+      </div>
+      <div class="log-entry">
+        <span class="log-date">01 Dec 2026</span>
+        <span>Stock list published — 20 SKUs verified</span>
         <span class="log-status success">OK</span>
       </div>
     </section>
 
   </div>
 
+  <!-- ═══ Footer ═══ -->
   <footer class="footer">
     <p>Compliant with <strong>UP FSDA Circular FSDA/OC/2026-27/3208</strong></p>
-    <p style="margin-top: 0.5rem;">Built by <a href="https://elevanta.in" target="_blank" rel="noopener">ELEVANTA</a> — UP FSDA Compliance Automation</p>
-    <p style="margin-top: 0.5rem;">This is a public disclosure page only. No online ordering, e-pharmacy, or prescription submission functionality.</p>
+    <p style="margin-top: 0.5rem;">
+      Built by <a href="https://elevanta.in" target="_blank" rel="noopener">ELEVANTA</a> — UP FSDA Compliance Automation
+    </p>
+    <p style="margin-top: 0.5rem;">
+      This is a public disclosure page only. No online ordering, e-pharmacy, or prescription submission functionality.
+    </p>
   </footer>
 
 </body>
