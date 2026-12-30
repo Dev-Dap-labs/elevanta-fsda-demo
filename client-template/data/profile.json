@@ -2,19 +2,19 @@
   "schema_version": "2026-3208-v1",
   "mode": "HOSPITAL",
   "show_qty": false,
-  "pharmacy_name": "[CUSTOMIZE: Hospital / Pharmacy Name]",
-  "pharmacy_name_hi": "[CUSTOMIZE: Hospital / Pharmacy Name in Hindi]",
-  "premises_address": "[CUSTOMIZE: Full registered street address, City, Uttar Pradesh]",
-  "licence_holder": "[CUSTOMIZE: Registered Firm / Hospital Trust Name]",
+  "pharmacy_name": "Criticare Hospital Pharmacy",
+  "pharmacy_name_hi": "क्रिटिकेअर हॉस्पिटल फार्मेसी",
+  "premises_address": "123, Hazratbagh, Lucknow, Uttar Pradesh 226001",
+  "licence_holder": "Criticare Hospital Pvt Ltd",
   "licences": [
-    { "form": "Form 20", "number": "[Form 20 Number]", "valid_till": "YYYY-MM-DD" },
-    { "form": "Form 21", "number": "[Form 21 Number]", "valid_till": "YYYY-MM-DD" }
+    { "form": "Form 20", "number": "UP/LKO/20/000000", "valid_till": "2030-03-31" },
+    { "form": "Form 21", "number": "UP/LKO/21/000000", "valid_till": "2030-03-31" }
   ],
   "pharmacist": {
-    "name": "[CUSTOMIZE: Registered Pharmacist Full Name]",
-    "uppc_reg_no": "[UPPC Registration Number]",
+    "name": "Rajesh Kumar Sharma",
+    "uppc_reg_no": "UPPC-2026-12345",
     "photo_url": "./assets/pharmacist.jpg"
   },
   "contact_phone": "+91-XXXXXXXXXX",
-  "grievance_email": "pharmacy@example.com"
+  "grievance_email": "pharmacy@criticarehospital.co.in"
 }

@@ -1,0 +1,27 @@
+{
+  "schema_version": "2026-3208-v1",
+  "last_updated_utc": "2026-12-29T10:00:00.000Z",
+  "total_skus": 20,
+  "items": [
+    {"brand": "Crocin 650", "generic": "Paracetamol", "manufacturer": "GSK", "pack": "1x10", "mrp": 30.00, "ptr": 22.00, "ptc": 27.50, "qty": 500},
+    {"brand": "Crocin 1000", "generic": "Paracetamol", "manufacturer": "GSK", "pack": "1x10", "mrp": 45.00, "ptr": 33.00, "ptc": 40.00, "qty": 300},
+    {"brand": "Dolo 650", "generic": "Paracetamol", "manufacturer": "Micro Labs", "pack": "1x10", "mrp": 30.50, "ptr": 23.00, "ptc": 28.00, "qty": 600},
+    {"brand": "Augmentin 625", "generic": "Amoxicillin + Clavulanic Acid", "manufacturer": "GSK", "pack": "1x10", "mrp": 110.00, "ptr": 78.00, "ptc": 95.00, "qty": 200},
+    {"brand": "Augmentin 1G", "generic": "Amoxicillin + Clavulanic Acid", "manufacturer": "GSK", "pack": "1x10", "mrp": 145.00, "ptr": 105.00, "ptc": 128.00, "qty": 150},
+    {"brand": "Azithral 500", "generic": "Azithromycin", "manufacturer": "Sun Pharma", "pack": "1x3", "mrp": 55.00, "ptr": 38.00, "ptc": 48.00, "qty": 150},
+    {"brand": "Azithral 250", "generic": "Azithromycin", "manufacturer": "Sun Pharma", "pack": "1x10", "mrp": 110.00, "ptr": 75.00, "ptc": 92.00, "qty": 100},
+    {"brand": "Metformin 500", "generic": "Metformin", "manufacturer": "USV", "pack": "10x10", "mrp": 45.00, "ptr": 30.00, "ptc": 38.00, "qty": 1000},
+    {"brand": "Metformin 1000", "generic": "Metformin", "manufacturer": "USV", "pack": "10x10", "mrp": 65.00, "ptr": 45.00, "ptc": 55.00, "qty": 600},
+    {"brand": "Amlod 5", "generic": "Amlodipine", "manufacturer": "Torrent", "pack": "10x10", "mrp": 38.00, "ptr": 24.00, "ptc": 32.00, "qty": 800},
+    {"brand": "Amlod 10", "generic": "Amlodipine", "manufacturer": "Torrent", "pack": "10x10", "mrp": 55.00, "ptr": 36.00, "ptc": 46.00, "qty": 500},
+    {"brand": "Pantop 40", "generic": "Pantoprazole", "manufacturer": "Alkem", "pack": "10x10", "mrp": 68.00, "ptr": 45.00, "ptc": 58.00, "qty": 400},
+    {"brand": "Pantop 40 SR", "generic": "Pantoprazole", "manufacturer": "Alkem", "pack": "10x10", "mrp": 95.00, "ptr": 65.00, "ptc": 80.00, "qty": 200},
+    {"brand": "Omnicef 200", "generic": "Cefixime", "manufacturer": "Sanofi", "pack": "1x10", "mrp": 195.00, "ptr": 140.00, "ptc": 170.00, "qty": 0},
+    {"brand": "Omnicef 100", "generic": "Cefixime", "manufacturer": "Sanofi", "pack": "1x10", "mrp": 130.00, "ptr": 90.00, "ptc": 115.00, "qty": 100},
+    {"brand": "Rantac 150", "generic": "Ranitidine", "manufacturer": "Bayer", "pack": "10x10", "mrp": 55.00, "ptr": 35.00, "ptc": 45.00, "qty": 300},
+    {"brand": "Ciplox 500", "generic": "Ciprofloxacin", "manufacturer": "ALKEM", "pack": "1x10", "mrp": 50.00, "ptr": 33.00, "ptc": 42.00, "qty": 250},
+    {"brand": "Levocit 5", "generic": "Levocetirizine", "manufacturer": "Sanofi", "pack": "10x10", "mrp": 68.00, "ptr": 45.00, "ptc": 58.00, "qty": 400},
+    {"brand": "Montek LC", "generic": "Montelukast + Levocetirizine", "manufacturer": "Sun Pharma", "pack": "10x10", "mrp": 110.00, "ptr": 75.00, "ptc": 92.00, "qty": 350},
+    {"brand": "Sabril SR 500", "generic": "Sodium Valproate", "manufacturer": "GlaxoSmithKline", "pack": "10x10", "mrp": 90.00, "ptr": 62.00, "ptc": 78.00, "qty": 200}
+  ]
+}

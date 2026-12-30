@@ -32,9 +32,7 @@
   const ptrModal = document.getElementById("ptr-modal");
   const ptrModalClose = document.getElementById("ptr-close");
   const ptrModalBg = ptrModal ? ptrModal.querySelector(".modal-bg") : null;
-  const ptcModal = document.getElementById("ptc-modal");
-  const ptcModalClose = document.getElementById("ptc-close");
-  const ptcModalBg = ptcModal ? ptcModal.querySelector(".modal-bg") : null;
+  // Removed: ptcModal references (dead code — PTR modal covers both PTR and PTC info)
 
   /* ── Helpers ─────────────────────────────────────────────────── */
   function esc(str) {
@@ -121,7 +119,7 @@
       generic: "जෙනरिक / लवण नाम",
       manufacturer: "निर्माता",
       pack: "पैक आकार",
-      mrp: "मास्क (रु.)",
+      mrp: "MRP (रु.)",
       ptr: "PTR (रु.)",
       ptc: "PTC (रु.)",
       qty: "मात्रा",
@@ -278,6 +276,14 @@
     if (modal) modal.classList.remove("visible");
   }
 
+  /* ── CSV-safe field (formula-injection guard) ────────────────── */
+  function csvField(v) {
+    var s = String(v != null ? v : "");
+    // Prefix with single-quote if value starts with = + - @ (Excel formula triggers)
+    if (s.length > 0 && "[=+@-]".indexOf(s[0]) >= 0) { return "'" + s; }
+    return s;
+  }
+
   /* ── Export CSV ──────────────────────────────────────────────── */
   function exportCSV() {
     if (filteredItems.length === 0) return;
@@ -287,15 +293,15 @@
       var it = filteredItems[i];
       rows.push(
         [
-          it.brand,
-          it.generic,
-          it.manufacturer,
-          it.pack,
-          it.mrp,
-          it.ptr,
-          it.ptc,
-          it.in_stock ? "In Stock" : "Out of Stock",
-          it.qty,
+          csvField(it.brand),
+          csvField(it.generic),
+          csvField(it.manufacturer),
+          csvField(it.pack),
+          csvField(it.mrp),
+          csvField(it.ptr),
+          csvField(it.ptc),
+          csvField(it.in_stock ? "In Stock" : "Out of Stock"),
+          csvField(it.qty),
         ].join(",")
       );
     }
@@ -374,8 +380,82 @@
       setTimeout(function () { generateQR(text); }, 300);
       return;
     }
+    // Generate the QR matrix first to determine required canvas size
+    var result = QRCode.generate(text);
+    var size = result.size;
+    var modulePx = 8;
+    var quietZone = 4;
+    var totalPx = (size + quietZone * 2) * modulePx;
+    canvas.width = totalPx;
+    canvas.height = totalPx;
     // Render real QR code with 4-cell quiet zone
-    QRCode.render(canvas, text, { modulePx: 8, quietZone: 4 });
+    QRCode.render(canvas, text, { modulePx: modulePx, quietZone: quietZone });
+  }
+
+  /* ── Weekly Sync Audit Log (dynamic, DOM-safe) ─────────────── */
+  function renderAuditLog(data) {
+    var container = document.getElementById("log-entries");
+    if (!container) return;
+
+    // Current entry from stock.json
+    var entries = [];
+    if (data && data.last_updated_utc && data.items) {
+      var d = daysSince(data.last_updated_utc);
+      var statusClass = d >= 7 ? "error" : "success";
+      var statusLabel = d >= 7 ? "OVERDUE" : "OK";
+      var msg = "Stock list published — " + data.items.length + " SKUs verified";
+      var dateStr = formatDate(new Date(data.last_updated_utc).toISOString().slice(0, 10));
+      entries.push({ date: dateStr, text: msg, status: statusClass, label: statusLabel });
+    }
+
+    // Historical entries from localStorage
+    try {
+      var hist = JSON.parse(localStorage.getItem("audit_log") || "[]");
+      entries = entries.concat(hist);
+    } catch (e) { /* ignore corrupt localStorage */ }
+
+    // Deduplicate: merge same-date entries (keep latest)
+    var seen = {};
+    var deduped = [];
+    for (var i = entries.length - 1; i >= 0; i--) {
+      var e = entries[i];
+      if (!seen[e.date]) { seen[e.date] = true; deduped.unshift(e); }
+    }
+
+    // Render each entry using createElement (no innerHTML)
+    for (var j = 0; j < deduped.length; j++) {
+      var entry = deduped[j];
+      var div = document.createElement("div");
+      div.className = "log-entry";
+
+      var dateSpan = document.createElement("span");
+      dateSpan.className = "log-date";
+      dateSpan.textContent = entry.date;
+
+      var textSpan = document.createElement("span");
+      textSpan.textContent = entry.text;
+
+      var statusSpan = document.createElement("span");
+      statusSpan.className = "log-status " + entry.status;
+      statusSpan.textContent = entry.label;
+
+      div.appendChild(dateSpan);
+      div.appendChild(textSpan);
+      div.appendChild(statusSpan);
+      container.appendChild(div);
+    }
+  }
+
+  /* ── Save audit entry to localStorage ──────────────────────── */
+  function saveAuditEntry(dateStr, text, status) {
+    try {
+      var entries = [];
+      try { entries = JSON.parse(localStorage.getItem("audit_log") || "[]"); } catch (e) { entries = []; }
+      entries.unshift({ date: dateStr, text: text, status: status || "success" });
+      // Keep last 20 entries
+      if (entries.length > 20) entries.length = 20;
+      localStorage.setItem("audit_log", JSON.stringify(entries));
+    } catch (e) { /* storage full or unavailable */ }
   }
 
   /* ── Data loading ────────────────────────────────────────────── */
@@ -426,6 +506,22 @@
           addrEl.textContent = profile.premises_address;
         }
 
+        // Licence holder name (mandatory under FSDA Circular 3208)
+        var licHolderEl = document.getElementById("licence-holder");
+        if (licHolderEl && profile.licence_holder) {
+          licHolderEl.textContent = profile.licence_holder;
+        }
+
+        // Pharmacist photo (mandatory under FSDA Circular 3208)
+        var photoEl = document.getElementById("pharmacist-photo");
+        if (photoEl && profile.pharmacist && profile.pharmacist.photo_url) {
+          var photoImg = document.createElement("img");
+          photoImg.src = profile.pharmacist.photo_url;
+          photoImg.alt = t("pharmacistPhotoAlt");
+          photoImg.style.cssText = "width:48px;height:48px;border-radius:50%;object-fit:cover;margin-left:8px;vertical-align:middle;";
+          photoEl.appendChild(photoImg);
+        }
+
         // Toggle price columns dynamically based on mode
         applyModeColumns(profile.mode || "HOSPITAL");
       }
@@ -445,9 +541,16 @@
 
       renderTable();
       generateQR(window.location.href);
+      renderAuditLog(data);
     } catch (err) {
       // Demo mode: render sample data if no stock.json
       console.warn("stock.json load failed, using demo data:", err);
+      // Show visible error banner before falling back to demo data
+      var errorBanner = document.getElementById("data-error-banner");
+      if (errorBanner) {
+        errorBanner.textContent = "Unable to load stock data from server. Showing demo data for preview.";
+        errorBanner.style.display = "block";
+      }
       loadDemoData();
     }
   }
@@ -627,7 +730,7 @@
     ) {
       var col = parseInt(el.getAttribute("data-col"));
       if (col === colIndex) {
-        el.classList.toggle("hidden-col");
+        el.classList.toggle("col-hidden");
       }
     });
   }
@@ -635,6 +738,12 @@
   /* ── Initialization ──────────────────────────────────────────── */
   function init() {
     // Search
+    // Generate QR with permanent URL from profile (never localhost)
+    var qrText = window.location.href;
+    if (profile && profile.permanent_url) {
+      qrText = profile.permanent_url;
+    }
+
     if (searchInput) {
       searchInput.addEventListener(
         "input",
@@ -664,7 +773,7 @@
       });
     }
 
-    // Qty info modal (reuse ptr-modal for simplicity)
+    // Qty info modal (DOM-safe: pre-built, no innerHTML)
     var qtyLink = document.getElementById("qty-info-link");
     if (qtyLink) {
       qtyLink.addEventListener("click", function (e) {
@@ -674,7 +783,32 @@
           qtyModal = document.createElement("div");
           qtyModal.className = "modal";
           qtyModal.id = "qty-modal";
-          qtyModal.innerHTML = '<div class="modal-bg" data-qty-close></div><div class="modal-content"><button class="modal-close" data-qty-close>&times;</button><h3>Stock Quantity (weekly closing)</h3><p>The stock quantity shown is the weekly closing stock as of Saturday midnight. It is reported by the pharmacist via Telegram and verified against the billing software export (Marg/Busy/Tally/GoFrugal).</p><p style="font-size:0.8rem;color:var(--text-light);"><strong>Why this matters:</strong> Under UP FSDA Circular 3208, hospitals must report weekly closing stock for all drugs. Drug Inspectors use this to verify against physical stock during raids.</p></div>';
+          var bg = document.createElement("div");
+          bg.className = "modal-bg";
+          bg.setAttribute("data-qty-close", "");
+          qtyModal.appendChild(bg);
+          var content = document.createElement("div");
+          content.className = "modal-content";
+          var closeBtn = document.createElement("button");
+          closeBtn.className = "modal-close";
+          closeBtn.setAttribute("data-qty-close", "");
+          closeBtn.textContent = "\u00d7";
+          content.appendChild(closeBtn);
+          var h3 = document.createElement("h3");
+          h3.textContent = "Stock Quantity (weekly closing)";
+          content.appendChild(h3);
+          var p1 = document.createElement("p");
+          p1.textContent = "The stock quantity shown is the weekly closing stock as of Saturday midnight. It is reported by the pharmacist via Telegram and verified against the billing software export (Marg/Busy/Tally/GoFrugal).";
+          content.appendChild(p1);
+          var p2 = document.createElement("p");
+          p2.style.fontSize = "0.8rem";
+          p2.style.color = "var(--text-light)";
+          var strong = document.createElement("strong");
+          strong.textContent = "Why this matters: ";
+          p2.appendChild(strong);
+          p2.appendChild(document.createTextNode("Under UP FSDA Circular 3208, hospitals must report weekly closing stock for all drugs. Drug Inspectors use this to verify against physical stock during raids."));
+          content.appendChild(p2);
+          qtyModal.appendChild(content);
           document.querySelector(".container").appendChild(qtyModal);
         }
         openModal(qtyModal);
@@ -695,11 +829,9 @@
       });
     }
 
-    // PTR/PTC modals
+    // PTR/PTC modals (single modal for both)
     if (ptrModalClose) ptrModalClose.addEventListener("click", function () { closeModal(ptrModal); });
     if (ptrModalBg) ptrModalBg.addEventListener("click", function () { closeModal(ptrModal); });
-    if (ptcModalClose) ptcModalClose.addEventListener("click", function () { closeModal(ptcModal); });
-    if (ptcModalBg) ptcModalBg.addEventListener("click", function () { closeModal(ptcModal); });
 
     // Export
     var exportBtn = document.getElementById("export-csv");

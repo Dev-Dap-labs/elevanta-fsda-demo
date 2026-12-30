@@ -534,6 +534,11 @@
       <span id="update-warning-text"></span>
     </div>
 
+    <!-- ═══ Data Error Banner ═══ -->
+    <div class="warning-banner" id="data-error-banner" style="background:#ffe0e0;border-color:#e74c3c;color:#c0392b;">
+      <span id="data-error-text"></span>
+    </div>
+
     <!-- ═══ Pharmacy Info Card ═══ -->
     <section class="card">
       <h2 data-i18n="drugLicence">Drug Licence & Pharmacist Details</h2>
@@ -559,6 +564,17 @@
         <div class="info-item">
           <span class="info-label" data-i18n="pharmacistNo">UPPC Registration No.</span>
           <span class="info-value" id="pharmacist-regno">—</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Licence Holder</span>
+          <span class="info-value" id="licence-holder">—</span>
+          <span class="audit-badge">REQ-04</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label" data-i18n="pharmacistName">Registered Pharmacist</span>
+          <span class="info-value" id="pharmacist-name">—</span><span id="pharmacist-photo" class="audit-note" style="display:none;"></span>
+          <span class="audit-note">Check: Pharmacist must be physically present or registered for 24x7 hospitals.</span>
+          <span class="audit-badge">REQ-05</span>
         </div>
         <div class="info-item" style="grid-column: 1 / -1;">
           <span class="info-label" data-i18n="premises">Premises Address</span>
@@ -663,7 +679,7 @@
       <h2 data-i18n="qrTitle">Download Counter QR Standee</h2>
       <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;" data-i18n="qrSubtitle">A4 or A5 — print-ready PDF</p>
       <div class="qr-preview">
-        <canvas id="qr-canvas" width="200" height="200" aria-label="Compliance QR Code"></canvas>
+        <canvas id="qr-canvas" aria-label="Compliance QR Code"></canvas>
       </div>
       <div class="toolbar" style="justify-content: center;">
         <button id="print-a4" aria-label="Print A4 standee">Print A4 Standee</button>
@@ -677,31 +693,7 @@
     <!-- ═══ Weekly Sync Audit Log ═══ -->
     <section class="card weekly-log">
       <h2>Weekly Sync Audit Log</h2>
-      <div class="log-entry">
-        <span class="log-date">29 Dec 2026</span>
-        <span>Stock list published — 20 SKUs verified</span>
-        <span class="log-status success">OK</span>
-      </div>
-      <div class="log-entry">
-        <span class="log-date">22 Dec 2026</span>
-        <span>Stock list published — 18 SKUs verified</span>
-        <span class="log-status success">OK</span>
-      </div>
-      <div class="log-entry">
-        <span class="log-date">15 Dec 2026</span>
-        <span>Stock list published — 19 SKUs verified</span>
-        <span class="log-status success">OK</span>
-      </div>
-      <div class="log-entry">
-        <span class="log-date">08 Dec 2026</span>
-        <span>Upload attempted — invalid CSV format, previous version retained</span>
-        <span class="log-status error">FAILED</span>
-      </div>
-      <div class="log-entry">
-        <span class="log-date">01 Dec 2026</span>
-        <span>Stock list published — 20 SKUs verified</span>
-        <span class="log-status success">OK</span>
-      </div>
+      <div id="log-entries"></div>
     </section>
 
   </div>
