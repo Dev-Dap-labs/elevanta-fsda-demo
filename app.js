@@ -185,6 +185,9 @@
     for (var i = 0; i < slice.length; i++) {
       var item = slice[i];
       var tr = document.createElement("tr");
+      var ptcVal = item.ptc != null ? Number(item.ptc) : null;
+      var mrpVal = item.mrp != null ? Number(item.mrp) : null;
+      var ptcOverMrp = ptcVal != null && mrpVal != null && ptcVal > mrpVal;
 
       var cols = [
         item.brand || "",
@@ -193,7 +196,9 @@
         item.pack || "",
         "₹" + (item.mrp != null ? Number(item.mrp).toFixed(2) : "—"),
         "₹" + (item.ptr != null ? Number(item.ptr).toFixed(2) : "—"),
-        "₹" + (item.ptc != null ? Number(item.ptc).toFixed(2) : "—"),
+        ptcOverMrp
+          ? '<span style="color:#e74c3c;font-weight:600;">&#9888;</span> ₹' + Number(item.ptc).toFixed(2)
+          : "₹" + (item.ptc != null ? Number(item.ptc).toFixed(2) : "—"),
         item.in_stock
           ? t("inStock") + " (" + (item.qty != null ? item.qty : "—") + ")"
           : t("outOfStock"),
@@ -201,9 +206,19 @@
 
       for (var c = 0; c < cols.length; c++) {
         var td = document.createElement("td");
-        td.textContent = cols[c];
-        td.setAttribute("data-col", c);
-        tr.appendChild(td);
+        if (c === 6 && ptcOverMrp) {
+          // DOM-safe: use innerText for numeric + createElement for warning
+          td.textContent = "₹" + Number(item.ptc).toFixed(2);
+          var warnSpan = document.createElement("span");
+          warnSpan.textContent = " \u26A0 PTC > MRP";
+          warnSpan.style.cssText = "color:#e74c3c;font-weight:600;font-size:0.75rem;display:block;";
+          td.appendChild(warnSpan);
+          tr.appendChild(td);
+        } else {
+          td.textContent = cols[c];
+          td.setAttribute("data-col", c);
+          tr.appendChild(td);
+        }
       }
 
       frag.appendChild(tr);

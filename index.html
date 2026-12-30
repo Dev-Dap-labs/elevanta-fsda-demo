@@ -31,7 +31,7 @@
     }
     body {
       font-family: var(--font);
-      background: linear-gradient(180deg, #eef2f7 0%, #f8f9fa 40%, #f8f9fa 100%);
+      background: #f8f9fa;
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
@@ -93,12 +93,8 @@
       border: 1px solid var(--border);
       padding: 1.5rem;
       margin-bottom: 1rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
+    .card:hover { box-shadow: var(--shadow); }
     .card h2 {
       font-size: 1.1rem;
       font-weight: 600;
@@ -162,26 +158,19 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: linear-gradient(to bottom, #e8f5e9, #c8e6c9);
-      color: var(--accent);
-      padding: 0.5rem 1rem;
-      border-radius: 20px;
+      background: var(--accent);
+      color: white;
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius);
       font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 1rem;
-      box-shadow: 0 1px 4px rgba(39, 174, 96, 0.15);
     }
     .update-badge .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--accent);
-      animation: pulse 2s infinite;
-      box-shadow: 0 0 4px rgba(39, 174, 96, 0.5);
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
+      background: white;
     }
 
     /* ── Search ────────────────────────────────────────────────── */
@@ -385,11 +374,6 @@
       padding: 0.15rem 0.5rem;
       border-radius: 4px;
       margin-left: 0.5rem;
-      animation: badge-glow 2s ease-in-out infinite;
-    }
-    @keyframes badge-glow {
-      0%, 100% { box-shadow: 0 0 4px rgba(231, 76, 60, 0.4); }
-      50% { box-shadow: 0 0 8px rgba(231, 76, 60, 0.7); }
     }
     body.audit-mode .audit-badge { display: inline; }
     body.audit-mode .audit-note {
@@ -580,6 +564,69 @@
       outline: 2px solid var(--primary-light);
       outline-offset: 2px;
     }
+
+    /* ── Pricing Grid ──────────────────────────────────────────── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    @media (min-width: 640px) {
+      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: left;
+    }
+    .pricing-card h3 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    .pricing-amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .pricing-period {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-light);
+    }
+    .pricing-features {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .pricing-features li {
+      padding: 0.25rem 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .pricing-features li:last-child { border-bottom: none; }
+    .pricing-features li::before {
+      content: "\2713 ";
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 0.3rem;
+    }
+    .pricing-card-popular {
+      border: 2px solid var(--primary);
+      background: #f8fafc;
+    }
+    .pricing-card-popular h3::after {
+      content: " (Recommended)";
+      font-size: 0.7rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
   </style>
 </head>
 <body>
@@ -789,6 +836,48 @@
     </section>
 
   </div>
+
+  <!-- ═══ Pricing Section ═══ -->
+  <section class="card" id="pricing">
+    <h2>Plans &amp; Pricing</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>Starter</h3>
+        <p class="pricing-amount">₹2,999<span class="pricing-period">/yr</span></p>
+        <ul class="pricing-features">
+          <li>Single pharmacy compliance page</li>
+          <li>QR standee download</li>
+          <li>Manual stock update</li>
+          <li>Email support</li>
+        </ul>
+      </div>
+      <div class="pricing-card pricing-card-popular">
+        <h3>Pro</h3>
+        <p class="pricing-amount">₹4,999<span class="pricing-period">/yr</span></p>
+        <ul class="pricing-features">
+          <li>Everything in Starter</li>
+          <li>CSV/Excel bulk upload</li>
+          <li>Auto weekly reminders</li>
+          <li>Custom domain support</li>
+          <li>Phone support</li>
+        </ul>
+      </div>
+      <div class="pricing-card">
+        <h3>Hospital</h3>
+        <p class="pricing-amount">₹8,999<span class="pricing-period">/yr</span></p>
+        <ul class="pricing-features">
+          <li>Everything in Pro</li>
+          <li>Multi-pharmacy management</li>
+          <li>PTRA/PTC transparency tools</li>
+          <li>District DI reporting</li>
+          <li>Dedicated account manager</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-light);">
+      All plans include 30-day free trial. No e-pharmacy or ordering functionality.
+    </p>
+  </section>
 
   <!-- ═══ Footer ═══ -->
   <footer class="footer">
