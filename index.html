@@ -31,21 +31,35 @@
     }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background: linear-gradient(180deg, #eef2f7 0%, #f8f9fa 40%, #f8f9fa 100%);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.6;
       min-height: 100vh;
+      transition: background 0.3s ease;
     }
     a { color: var(--primary-light); text-decoration: none; }
     a:hover { text-decoration: underline; }
+
+    /* ── Focus visibility (keyboard accessibility) ──────────────── */
+    *:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
 
     /* ── Header ────────────────────────────────────────────────── */
     .header {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
       color: white;
-      padding: 1.5rem 1rem;
+      padding: 2rem 1rem;
       text-align: center;
       position: relative;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 4px 12px rgba(26, 82, 118, 0.25);
     }
     .header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
     .header .subtitle { font-size: 0.85rem; opacity: 0.9; }
@@ -74,10 +88,16 @@
     /* ── Cards ─────────────────────────────────────────────────── */
     .card {
       background: var(--surface);
-      border-radius: var(--radius);
+      border-radius: 12px;
       box-shadow: var(--shadow);
+      border: 1px solid var(--border);
       padding: 1.5rem;
       margin-bottom: 1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
     }
     .card h2 {
       font-size: 1.1rem;
@@ -104,6 +124,14 @@
     .info-item {
       display: flex;
       flex-direction: column;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      transition: background 0.2s ease;
+    }
+    .info-item:hover {
+      background: #eef2f7;
     }
     .info-label {
       font-size: 0.75rem;
@@ -134,13 +162,14 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: #e8f5e9;
+      background: linear-gradient(to bottom, #e8f5e9, #c8e6c9);
       color: var(--accent);
-      padding: 0.4rem 0.8rem;
+      padding: 0.5rem 1rem;
       border-radius: 20px;
       font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(39, 174, 96, 0.15);
     }
     .update-badge .dot {
       width: 8px;
@@ -148,6 +177,7 @@
       border-radius: 50%;
       background: var(--accent);
       animation: pulse 2s infinite;
+      box-shadow: 0 0 4px rgba(39, 174, 96, 0.5);
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -168,6 +198,11 @@
     .search-bar:focus {
       outline: none;
       border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.15);
+    }
+    .search-bar:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
     }
 
     /* ── Table ─────────────────────────────────────────────────── */
@@ -183,15 +218,22 @@
       font-size: 0.85rem;
       min-width: 700px;
     }
-    thead { background: var(--primary); color: white; }
+    thead {
+      background: linear-gradient(to bottom, var(--primary-light), var(--primary));
+      color: white;
+      border-radius: var(--radius) var(--radius) 0 0;
+      overflow: hidden;
+    }
     th {
-      padding: 0.75rem 0.5rem;
+      padding: 0.85rem 0.5rem;
       font-weight: 600;
       text-align: left;
       white-space: nowrap;
       position: sticky;
       top: 0;
+      border-right: 1px solid rgba(255,255,255,0.1);
     }
+    th:last-child { border-right: none; }
     th.col-toggle-btn {
       cursor: pointer;
       font-size: 0.75rem;
@@ -203,9 +245,12 @@
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    tbody tr:hover { background: #f0f7ff; }
+    tbody tr {
+      transition: background 0.15s ease;
+    }
+    tbody tr:hover { background: #e8f4fd; }
     tbody tr:nth-child(even) { background: #fafbfc; }
-    tbody tr:nth-child(even):hover { background: #f0f7ff; }
+    tbody tr:nth-child(even):hover { background: #e8f4fd; }
     .col-hidden { display: none; }
     .out-of-stock { color: var(--danger); font-weight: 600; }
     .in-stock { color: var(--accent); font-weight: 600; }
@@ -220,19 +265,24 @@
       color: var(--text-light);
     }
     .pagination button {
-      padding: 0.4rem 1rem;
+      padding: 0.5rem 1.2rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: linear-gradient(to bottom, var(--surface), #f0f2f5);
       cursor: pointer;
       font-family: var(--font);
       font-size: 0.85rem;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
     .pagination button:hover:not(:disabled) {
       background: var(--primary);
       color: white;
       border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(26, 82, 118, 0.3);
+    }
+    .pagination button:active:not(:disabled) {
+      transform: translateY(1px);
     }
     .pagination button:disabled {
       opacity: 0.4;
@@ -248,21 +298,35 @@
       align-items: center;
       justify-content: center;
       padding: 1rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
-    .modal.visible { display: flex; }
+    .modal.visible {
+      display: flex;
+      opacity: 1;
+    }
     .modal-bg {
       position: absolute;
       inset: 0;
       background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(2px);
     }
     .modal-content {
       position: relative;
       background: var(--surface);
-      border-radius: var(--radius);
-      padding: 1.5rem;
+      border-radius: 12px;
+      padding: 2rem;
       max-width: 500px;
-      width: 100%;
-      box-shadow: var(--shadow-lg);
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+    }
+    .modal-content h3 {
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.5rem;
     }
     .modal-content h3 { color: var(--primary); margin-bottom: 0.75rem; }
     .modal-content p { font-size: 0.9rem; margin-bottom: 1rem; }
@@ -289,25 +353,43 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      background: #fff3cd;
+      background: linear-gradient(to bottom, #fff3cd, #ffeaa7);
       border: 1px solid #ffc107;
       border-radius: var(--radius);
-      padding: 0.5rem 1rem;
+      padding: 0.6rem 1.2rem;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-family: var(--font);
       margin-bottom: 1rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 4px rgba(243, 156, 18, 0.2);
     }
-    .audit-toggle:hover { background: #ffeaa7; }
+    .audit-toggle:hover {
+      background: linear-gradient(to bottom, #ffeaa7, #fdcb6e);
+      box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+      transform: translateY(-1px);
+    }
+    .audit-toggle:active { transform: translateY(0); }
+    body.audit-mode .audit-toggle {
+      background: linear-gradient(to bottom, #ff6b6b, var(--danger));
+      color: white;
+      border-color: var(--danger);
+    }
     .audit-badge {
       display: none;
       background: var(--danger);
       color: white;
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.1rem 0.4rem;
+      padding: 0.15rem 0.5rem;
       border-radius: 4px;
       margin-left: 0.5rem;
+      animation: badge-glow 2s ease-in-out infinite;
+    }
+    @keyframes badge-glow {
+      0%, 100% { box-shadow: 0 0 4px rgba(231, 76, 60, 0.4); }
+      50% { box-shadow: 0 0 8px rgba(231, 76, 60, 0.7); }
     }
     body.audit-mode .audit-badge { display: inline; }
     body.audit-mode .audit-note {
@@ -329,37 +411,47 @@
       margin-bottom: 1rem;
     }
     .toolbar button {
-      padding: 0.4rem 0.8rem;
+      padding: 0.5rem 1rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: linear-gradient(to bottom, var(--surface), #f0f2f5);
       cursor: pointer;
       font-size: 0.8rem;
       font-family: var(--font);
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      font-weight: 500;
     }
     .toolbar button:hover {
-      background: var(--primary);
+      background: linear-gradient(to bottom, var(--primary-light), var(--primary));
       color: white;
-      border-color: var(--primary);
+      border-color: var(--primary-light);
+      box-shadow: 0 2px 6px rgba(41, 128, 185, 0.3);
+    }
+    .toolbar button:active {
+      transform: translateY(1px);
     }
 
     /* ── QR Standee Studio ─────────────────────────────────────── */
     .qr-section {
       text-align: center;
-      padding: 2rem 1rem;
+      padding: 2.5rem 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8fafc, #eef2f7);
     }
     .qr-preview {
       display: inline-block;
-      padding: 1rem;
+      padding: 1.25rem;
       background: white;
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       margin-bottom: 1rem;
+      border: 2px solid var(--border);
     }
     .qr-preview img, .qr-preview canvas {
-      width: 150px;
-      height: 150px;
+      width: 180px;
+      height: 180px;
     }
 
     /* ── Weekly Sync Audit Log ─────────────────────────────────── */
@@ -369,7 +461,15 @@
       padding: 0.75rem 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.85rem;
+      border-radius: 4px;
+      transition: background 0.15s ease;
     }
+    .log-entry:hover {
+      background: #f8fafc;
+    }
+    .log-status.success::before { content: "\2713 "; color: var(--accent); }
+    .log-status.warning::before { content: "\26A0 "; }
+    .log-status.error::before { content: "\2717 "; color: var(--danger); }
     .log-entry:last-child { border-bottom: none; }
     .log-date {
       font-weight: 600;
@@ -394,8 +494,9 @@
       padding: 2rem 1rem;
       font-size: 0.8rem;
       color: var(--text-light);
-      border-top: 1px solid var(--border);
+      border-top: 2px solid var(--border);
       margin-top: 2rem;
+      background: linear-gradient(to top, #f0f2f5, transparent);
     }
     .footer a { color: var(--primary-light); }
 
@@ -483,10 +584,11 @@
       </div>
 
       <!-- Audit Mode Toggle -->
-      <button class="audit-toggle" id="audit-toggle">
+      <button class="audit-toggle" id="audit-toggle" aria-label="Toggle inspector audit mode">
         <span>&#9888;</span>
         <span data-i18n="auditMode">Inspector Audit Mode</span>
       </button>
+      <div id="audit-mode-desc" class="audit-note" style="display:none;"></div>
 
       <!-- Search -->
       <input
@@ -499,18 +601,18 @@
 
       <!-- Toolbar -->
       <div class="toolbar">
-        <button id="export-csv" class="toolbar-btn">Export CSV</button>
-        <button class="col-toggle" data-col="3">Pack Size</button>
-        <button class="col-toggle" data-col="4">MRP</button>
-        <button class="col-toggle" data-col="5">PTR</button>
-        <button class="col-toggle" data-col="6">PTC</button>
-        <button class="col-toggle" data-col="7">Qty</button>
+        <button id="export-csv" class="toolbar-btn" aria-label="Export stock data as CSV">Export CSV</button>
+        <button class="col-toggle" data-col="3" aria-label="Toggle Pack Size column">Pack Size</button>
+        <button class="col-toggle" data-col="4" aria-label="Toggle MRP column">MRP</button>
+        <button class="col-toggle" data-col="5" aria-label="Toggle PTR column">PTR</button>
+        <button class="col-toggle" data-col="6" aria-label="Toggle PTC column">PTC</button>
+        <button class="col-toggle" data-col="7" aria-label="Toggle Qty column">Qty</button>
       </div>
 
       <!-- PTR/PTC Info Links -->
       <div style="margin-bottom: 0.75rem;">
-        <a href="#" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; <span data-i18n="ptrPtcTransparency">PTR / PTC Transparency</span></a>
-        <a href="#" id="qty-info-link" style="font-size: 0.8rem;">&#9432; <span data-i18n="stockQuantityNote">Stock Quantity (weekly closing)</span></a>
+        <a href="javascript:void(0)" id="ptr-info-link" style="font-size: 0.8rem; margin-right: 1rem;">&#9432; <span data-i18n="ptrPtcTransparency">PTR / PTC Transparency</span></a>
+        <a href="javascript:void(0)" id="qty-info-link" style="font-size: 0.8rem;">&#9432; <span data-i18n="stockQuantityNote">Stock Quantity (weekly closing)</span></a>
       </div>
 
       <!-- Stock Table -->
@@ -537,9 +639,9 @@
 
       <!-- Pagination -->
       <div class="pagination">
-        <button id="btn-prev" disabled>&#8592; <span data-i18n="prev">Prev</span></button>
+        <button id="btn-prev" disabled aria-label="Previous page">&#8592; <span data-i18n="prev">Prev</span></button>
         <span id="page-info">1 of 1</span>
-        <button id="btn-next"><span data-i18n="next">Next</span> &#8594;</button>
+        <button id="btn-next" aria-label="Next page"><span data-i18n="next">Next</span> &#8594;</button>
       </div>
     </section>
 
@@ -564,8 +666,8 @@
         <canvas id="qr-canvas" width="200" height="200" aria-label="Compliance QR Code"></canvas>
       </div>
       <div class="toolbar" style="justify-content: center;">
-        <button id="print-a4">Print A4 Standee</button>
-        <button id="print-a5">Print A5 Standee</button>
+        <button id="print-a4" aria-label="Print A4 standee">Print A4 Standee</button>
+        <button id="print-a5" aria-label="Print A5 standee">Print A5 Standee</button>
       </div>
       <p style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.75rem;">
         Use error correction level M, black on white, laminated matte finish. Include clear white quiet zone around QR.
