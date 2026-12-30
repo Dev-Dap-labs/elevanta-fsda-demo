@@ -516,6 +516,70 @@
       table { font-size: 0.78rem; }
       th, td { padding: 0.5rem 0.3rem; }
     }
+
+    /* ── FAQ Section ───────────────────────────────────────────── */
+    .faq-section {
+      margin-top: 1.5rem;
+    }
+    .faq-section h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.75rem;
+    }
+    .faq-item {
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .faq-item summary {
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: #f8f9fa;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s ease;
+    }
+    .faq-item summary:hover { background: #eef2f7; }
+    .faq-item summary::marker { content: ""; }
+    .faq-item summary::before {
+      content: "\25BC";
+      display: inline-block;
+      transition: transform 0.2s ease;
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+    .faq-item[open] summary::before { transform: rotate(-90deg); }
+    .faq-item p {
+      padding: 0.85rem 1rem 0.85rem 2rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.65;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── CSV Export Button ─────────────────────────────────────── */
+    #csv-export-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    #csv-export-btn:hover { opacity: 0.9; }
+    #csv-export-btn:active { transform: scale(0.98); }
+    #csv-export-btn:focus-visible {
+      outline: 2px solid var(--primary-light);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
@@ -694,6 +758,38 @@
     <section class="card weekly-log">
       <h2>Weekly Sync Audit Log</h2>
       <div id="log-entries"></div>
+      <div style="margin-top:1rem;text-align:center;">
+        <button id="csv-export-btn" aria-label="Download stock audit CSV">Download Stock Audit CSV</button>
+      </div>
+    </section>
+
+    <!-- ═══ FSDA Circular FAQ ═══ -->
+    <section class="card faq-section">
+      <h2>UP FSDA Circular FSDA/OC/2026-27/3208 — Frequently Asked Questions</h2>
+      <details class="faq-item">
+        <summary>Which pharmacies are required to publish a public website under Circular 3208?</summary>
+        <p>All retail pharmacies and hospital pharmacies operating within Uttar Pradesh must maintain a public website displaying statutory licence information, pharmacist credentials, and weekly medicine stock. This requirement became effective from 1 November 2026.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What information must appear on the public website?</summary>
+        <p>The website must display: pharmacy/firm name, Form 20 &amp; Form 21 licence numbers with validity dates, licence holder name, premises address, on-duty pharmacist name/UPPC registration number/photograph, and weekly medicine stock with PTR and PTC pricing.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is the penalty for non-compliance?</summary>
+        <p>If a District Drug Inspector identifies deficiencies during an inspection, a 7-day time-bound notice is issued. Failure to comply within 7 days may result in licence cancellation under the Drugs and Cosmetics Act.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How frequently must stock information be updated?</summary>
+        <p>Stock information must be updated weekly — at minimum once every 7 calendar days. An "overdue" warning is displayed publicly when the last update exceeds 7 days.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What is PTR and PTC?</summary>
+        <p>PTR (Price to Retailer) is the price at which a pharmacy purchases a medicine. PTC (Price to Consumer) is the price at which the pharmacy sells it. Per Circular 3208, PTC must not exceed PTR + 100% markup. Both prices must be publicly disclosed.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Where can I find the official circular?</summary>
+        <p>The official UP FSDA circular can be accessed via the Department of Drug Control Uttar Pradesh website at fsdaup.gov.in. For technical support, contact ELEVANTA.</p>
+      </details>
     </section>
 
   </div>
@@ -706,6 +802,12 @@
     </p>
     <p style="margin-top: 0.5rem;">
       This is a public disclosure page only. No online ordering, e-pharmacy, or prescription submission functionality.
+    </p>
+    <p style="margin-top: 1rem; text-align: center;">
+      <a href="https://wa.me/91XXXXXXXXXX?text=Hi%2C%20I%20need%20help%20with%20UP%20FSDA%20compliance" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 0.5rem; background: #25D366; color: white; padding: 0.5rem 1.2rem; border-radius: var(--radius); text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.87 9.87 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 00-3.48-8.413z"/></svg>
+        WhatsApp Support
+      </a>
     </p>
   </footer>
 

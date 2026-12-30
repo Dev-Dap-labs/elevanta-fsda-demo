@@ -272,6 +272,38 @@
     if (modal) modal.classList.add("visible");
   }
 
+  /* ── Export Stock Audit CSV (full dataset, not filtered) ─────── */
+  function exportStockCSV() {
+    if (allItems.length === 0) return;
+    var headers = ["Brand", "Generic", "Manufacturer", "Pack", "MRP", "PTR", "PTC", "Status", "Qty"];
+    var rows = [headers.join(",")];
+    for (var i = 0; i < allItems.length; i++) {
+      var it = allItems[i];
+      rows.push(
+        [
+          csvField(it.brand),
+          csvField(it.generic),
+          csvField(it.manufacturer),
+          csvField(it.pack),
+          csvField(it.mrp),
+          csvField(it.ptr),
+          csvField(it.ptc),
+          csvField(it.in_stock ? "In Stock" : "Out of Stock"),
+          csvField(it.qty),
+        ].join(",")
+      );
+    }
+    var blob = new Blob(["\uFEFF" + rows.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "weekly_stock_audit.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function closeModal(modal) {
     if (modal) modal.classList.remove("visible");
   }
@@ -836,6 +868,10 @@
     // Export
     var exportBtn = document.getElementById("export-csv");
     if (exportBtn) exportBtn.addEventListener("click", exportCSV);
+
+    // CSV Audit Export (full dataset)
+    var csvExportBtn = document.getElementById("csv-export-btn");
+    if (csvExportBtn) csvExportBtn.addEventListener("click", exportStockCSV);
 
     // Print QR
     var printA4 = document.getElementById("print-a4");
