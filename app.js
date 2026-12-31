@@ -564,6 +564,16 @@
           licEl.textContent = licText;
         }
 
+        // Licence form type — dynamic based on mode (Circular 3208 mandatory)
+        var formEl = document.getElementById("licence-form-display");
+        if (formEl && profile.mode) {
+          if (profile.mode.toUpperCase() === "HOSPITAL") {
+            formEl.textContent = "Form 21 (Hospital Pharmacy)";
+          } else {
+            formEl.textContent = "Form 20 (Retail Pharmacy)";
+          }
+        }
+
         // Pharmacist name + reg no
         var pharmNameEl = document.getElementById("pharmacist-name");
         var pharmRegEl = document.getElementById("pharmacist-regno");
